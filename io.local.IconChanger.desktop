@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Icon Changer
+Comment=Customize application icons
+Exec=icon-changer
+Icon=io.local.IconChanger
+Terminal=false
+Categories=Utility;GTK;
+Keywords=Icons;Launcher;Customize;PNG;

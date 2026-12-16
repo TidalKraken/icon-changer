@@ -1,0 +1,11 @@
+Package: icon-changer
+Conflicts: icon-studio
+Replaces: icon-studio
+Version: 1.2.0
+Architecture: all
+Maintainer: Icon Changer <local@localhost>
+Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-gdkpixbuf-2.0
+Section: utils
+Priority: optional
+Description: Icon Changer - Customize application launcher icons
+ Browse installed icons or choose a PNG and restore original launchers.

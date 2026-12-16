@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.local.IconChanger</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>Icon Changer</name>
+  <summary>Customize application launcher icons</summary>
+  <description>
+    <p>Choose a new icon for any application in your desktop menu. Search installed icons or open a PNG image, then preview the result before applying it.</p>
+    <p>Changes apply to your account only. You can restore the original launcher from within Icon Changer.</p>
+  </description>
+  <launchable type="desktop-id">io.local.IconChanger.desktop</launchable>
+  <pkgname>icon-changer</pkgname>
+  <icon type="stock">io.local.IconChanger</icon>
+  <categories><category>Utility</category></categories>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="1.2.0" date="2026-12-15"/></releases>
+</component>
