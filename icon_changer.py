@@ -67,7 +67,33 @@ def change(app,expected,icon=None):
     info=dict(hash=digest(body),local=local,original=base64.b64encode(original).decode())
     atomic(dst,MARK+json.dumps(info).encode()+b'\n'+body,mode)
 
-def png(path):
+def import_icon(path):
+    path=Path(path)
+    if path.suffix.lower()=='.svg':
+        import cairo, io
+        gi.require_version('Rsvg','2.0')
+        from gi.repository import Rsvg
+        with path.open('rb') as f:
+            data=f.read(16*1024*1024+1)
+        if len(data)>16*1024*1024:
+            raise ValueError('Choose an SVG up to 16 MiB.')
+        # Load without a base URI so the image cannot read neighboring files.
+        svg=Rsvg.Handle.new_from_data(data)
+        ok,w,h=svg.get_intrinsic_size_in_pixels()
+        if not ok:
+            _,_,_,_,has_box,box=svg.get_intrinsic_dimensions()
+            w,h=(box.width,box.height) if has_box else (512,512)
+        if not (w>0 and h>0):
+            raise ValueError('SVG has an empty canvas.')
+        scale=512/max(w,h)
+        rect=Rsvg.Rectangle()
+        rect.width,rect.height=w*scale,h*scale
+        rect.x,rect.y=(512-rect.width)/2,(512-rect.height)/2
+        surface=cairo.ImageSurface(cairo.FORMAT_ARGB32,512,512)
+        svg.render_document(cairo.Context(surface),rect)
+        buf=io.BytesIO()
+        surface.write_to_png(buf)
+        return buf.getvalue()
     fmt,w,h=P.Pixbuf.get_file_info(str(path))
     if not fmt or fmt.get_name()!='png' or not 0<w*h<=32000000:
         raise ValueError('Choose a valid PNG up to 32 megapixels.')
@@ -132,7 +158,7 @@ class Studio(G.ApplicationWindow):
         self.title_label=label(detail)
         self.ident=label(detail)
         self.status=label(detail)
-        button(top,'Open PNG…',self.choose)
+        button(top,'Open PNG or SVG…',self.choose)
         add(right,G.Separator())
         self.query=add(right,G.SearchEntry(placeholder_text='Search installed icons by name'))
         self.query.connect('search-changed',lambda *_:self.page(0))
@@ -255,15 +281,16 @@ class Studio(G.ApplicationWindow):
 
     def choose(self):
         if not self.app: return
-        d=G.FileChooserNative.new('Choose a PNG',self,G.FileChooserAction.OPEN,'Open','Cancel')
+        d=G.FileChooserNative.new('Choose a PNG or SVG',self,G.FileChooserAction.OPEN,'Open','Cancel')
         f=G.FileFilter()
-        f.set_name('PNG images')
+        f.set_name('PNG and SVG images')
         f.add_mime_type('image/png')
+        f.add_mime_type('image/svg+xml')
         d.add_filter(f)
         if d.run()==G.ResponseType.ACCEPT:
             try:
                 path=Path(d.get_filename())
-                data=png(path)
+                data=import_icon(path)
                 loader=P.PixbufLoader.new_with_type('png')
                 loader.write(data)
                 loader.close()

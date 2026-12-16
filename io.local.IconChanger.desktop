@@ -6,4 +6,4 @@ Exec=icon-changer
 Icon=io.local.IconChanger
 Terminal=false
 Categories=Utility;GTK;
-Keywords=Icons;Launcher;Customize;PNG;
+Keywords=Icons;Launcher;Customize;PNG;SVG;
